@@ -1,0 +1,30 @@
+app:
+  name: "web_app"
+  mode: "dev"
+  port: 8081
+  env: "development"
+log:
+  level: "debug"
+  filename: "web_app.log"
+  max_size: 200
+  max_age: 30
+  max_backups: 7
+mysql:
+  host: "127.0.0.1"
+  port: 3306
+  user: "root"
+  password: 88888888
+  db_name: "sql_base_app"
+redis:
+  host: "127.0.0.1"
+  port: 6379
+  db: 0
+  password: ""
+  pool_size: 20
+
+# JWT 认证配置
+jwt:
+  secret: "your-super-secret-key-change-in-production"  # 生产环境务必更换
+  access_expire_hours: 2   # access token 过期时间（小时）
+  refresh_expire_hours: 168  # refresh token 过期时间（小时，168=7天）
+  issuer: "base-app-server"

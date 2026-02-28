@@ -1,0 +1,176 @@
+basePath: /
+definitions:
+  handlers.LoginReq:
+    properties:
+      password:
+        minLength: 1
+        type: string
+      username:
+        maxLength: 64
+        minLength: 1
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  handlers.LoginResp:
+    properties:
+      access_token:
+        type: string
+      expire_in:
+        description: access token 有效秒数
+        type: integer
+      refresh_token:
+        type: string
+    type: object
+  handlers.RefreshReq:
+    properties:
+      refresh_token:
+        minLength: 1
+        type: string
+    required:
+    - refresh_token
+    type: object
+  response.R:
+    properties:
+      code:
+        description: 业务状态码，0 表示成功，其它表示失败
+        type: integer
+      data:
+        description: 业务数据（可为对象、列表或分页结构）
+      msg:
+        description: 文本描述
+        type: string
+    type: object
+host: localhost:8081
+info:
+  contact: {}
+  description: 脚手架 API 文档
+  title: Base App API
+  version: "1.0"
+paths:
+  /api/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: 用户名密码登录，返回 access_token 与 refresh_token
+      parameters:
+      - description: 登录参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.LoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.R'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.LoginResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.R'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.R'
+      summary: 登录
+      tags:
+      - 认证
+  /api/auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: 将当前 access token 加入黑名单，需携带 Authorization
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.R'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.R'
+      security:
+      - BearerAuth: []
+      summary: 登出
+      tags:
+      - 认证
+  /api/auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: 用 refresh_token 换取新的 access_token 与 refresh_token
+      parameters:
+      - description: refresh_token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.RefreshReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.R'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.LoginResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.R'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.R'
+      summary: 刷新 Token
+      tags:
+      - 认证
+  /api/user/profile:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前登录用户信息，需鉴权
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.R'
+            - properties:
+                data:
+                  type: object
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.R'
+      security:
+      - BearerAuth: []
+      summary: 当前用户信息
+      tags:
+      - 用户
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

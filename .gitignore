@@ -1,0 +1,29 @@
+# 二进制与临时
+tmp/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# 日志
+*.log
+web_app.log
+
+# 本地配置（勿提交敏感信息）
+.env
+.env.local
+config.local.yaml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 测试与覆盖率
+coverage.out
+*.test
+
+# 依赖
+vendor/
